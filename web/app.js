@@ -64,19 +64,50 @@ function display() {
   $('band').textContent = band?.label || 'Enter a speed in Mbps';
   const dir = $('direction').value;
   $('result-text').textContent = band ? `${precise.format(speed)} Mbps ${dir}, compared with ${fmt.format(row[4])} ${dir} tests on ${row[3]} (AS${row[2]}).` : 'Use zero or a positive number to compare your result.';
+  const median = values[status.percentiles.indexOf(50)];
+  const side = speed > median ? 'above' : speed < median ? 'below' : 'equal to';
+  $('median').textContent = band ? `Your speed is ${side} the median of ${fmt.format(median)} Mbps.` : '';
+  const scale = Math.max(values.at(-1), band ? speed : 0);
+  $('marker').hidden = !band;
+  $('marker').textContent = band ? `Your speed · ${precise.format(speed)} Mbps` : '';
+  $('chart').classList.toggle('marked', Boolean(band));
+  $('chart').style.setProperty('--position', (scale && band ? 100 * (speed / scale) : 0) + '%');
   $('chart').replaceChildren(...values.map((n,i)=>{
     const bar = document.createElement('div'); bar.className = 'bar' + (band?.indices.includes(i) ? ' match' : '');
     const label = document.createElement('span'); label.textContent = 'P'+status.percentiles[i];
     const track = document.createElement('span'); track.className='track';
-    const fill = document.createElement('i'); fill.style.width = (values.at(-1) ? 100*n/values.at(-1) : 0)+'%';
+    const fill = document.createElement('i'); fill.style.width = (scale ? 100*(n/scale) : 0)+'%';
     track.append(fill);
     const val = document.createElement('strong'); val.textContent = fmt.format(n); val.title = String(n)+' Mbps';
     bar.append(label,track,val); return bar;
   }));
 }
-$('inputs').addEventListener('submit', e=>e.preventDefault());
+$('settings').addEventListener('submit', e=>e.preventDefault());
 $('month').onchange = $('direction').onchange = () => load();
 $('region').onchange = () => cities(); $('city').onchange = () => networks(); $('asn').onchange = display; $('speed').oninput = display;
+// The homepage passes manual comparisons in the fragment. Never start NDT
+// here. Remove the value before replacing the entry with the ordinary anchor.
+function readComparison() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.has('speed')) return;
+  const value = params.get('speed').trim();
+  const dir = params.get('direction') || 'download';
+  const valid = /^(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)
+    && Number.isFinite(Number(value)) && ['download','upload'].includes(dir);
+  history.replaceState(history.state, '', '#inputs');
+  if (valid) {
+    $('speed').value = String(Number(value));
+    $('direction').value = dir;
+    if (status) load();
+  } else {
+    $('speed').value = '';
+    display();
+  }
+  $('inputs').focus();
+  $('inputs').scrollIntoView();
+}
+readComparison();
+window.addEventListener('hashchange', readComparison);
 try {
   status = await json('data/status.json');
   $('edition').textContent = 'Data retrieved '+status.retrieved+' · '+status.cohorts.toLocaleString('en-CA')+' monthly city/network/direction groups.';

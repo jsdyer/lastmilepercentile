@@ -17,6 +17,49 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_embed(page, base):
+    outbound = []
+    page.on("request", lambda request: outbound.append(request.url) if request.url.startswith('https:') else None)
+    page.set_viewport_size({"width": 320, "height": 820})
+    page.goto(base + '#test')
+    assert page.locator('#test').is_visible()
+    page.goto(base + '#speed=217.56&direction=upload')
+    page.wait_for_function("location.hash === '#inputs' && document.querySelector('#result-text').textContent.includes('217.56 Mbps upload')")
+    assert page.locator('#marker').is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.goto(base + '#speed=-2')
+    page.wait_for_function("document.querySelector('#speed').value === ''")
+    page.route(base + "host/", lambda route: route.fulfill(content_type="text/html", body="<!doctype html><body></body>"))
+    page.goto(base + "host/")
+    page.evaluate("""() => {
+      window.sizes = [];
+      addEventListener('message', e => {
+        if(e.data.type === 'coolcode-speed-height') sizes.push(e.data);
+      });
+      document.body.replaceChildren(document.createElement('iframe'));
+      document.querySelector('iframe').src='../embed/';
+    }""")
+    page.wait_for_function('sizes.length > 0')
+    frame = page.frames[1]
+    assert frame.locator('#test-start').is_visible()
+    assert 'publishes the public IP' in frame.locator('#test').inner_text()
+    assert frame.locator('#test-state').inner_text() == ''
+    assert not outbound, outbound
+    frame.evaluate("""() => { window.ndt7.test=async (cfg,handlers)=>{
+      if (!cfg.userAcceptedDataPolicy || !cfg.downloadworkerfile.endsWith('/example-tool/ndt/ndt7-download-worker.js')) throw Error('test configuration');
+      handlers.downloadComplete({LastClientMeasurement:{MeanClientMbps:125.2}});
+      handlers.uploadComplete({LastServerMeasurement:{TCPInfo:{ElapsedTime:2000,BytesReceived:15000}}});
+      return 0;
+    }; }""")
+    frame.locator('#test-start').click()
+    page.wait_for_function('sizes.at(-1).height > sizes[0].height')
+    assert page.evaluate("sizes.every(s => Object.keys(s).length === 2 && Number.isInteger(s.height))")
+    assert frame.locator('#test-links a').count() == 2
+    frame.get_by_text('Compare upload →').click()
+    page.wait_for_function("location.hash === '#inputs' && document.querySelector('#result-text')?.textContent.includes('60 Mbps upload')")
+    assert not outbound, outbound
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -94,6 +137,7 @@ def main():
                         source = next(x for x in status['months'] if x['month'] == month)['sources'][direction]['url']
                         assert page.locator('#source-file').get_attribute('href') == source
                         assert page.locator('.cohort-facts').get_by_role('link', name=f'M-Lab {direction} data (Parquet)').get_attribute('href') == source
+                check_embed(page, f"http://127.0.0.1:{server.server_port}/example-tool/")
                 assert not errors,errors
                 browser.close()
             print("Browser checks passed for cohort selection, bands, upload, month and mobile layout")

@@ -34,6 +34,24 @@ class BuildTests(unittest.TestCase):
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
 
+    def test_search_scope_and_embed(self):
+        build(self.root)
+        root = self.root / "dist"
+        page = (root / "index.html").read_text()
+        self.assertIn('Canadian locations', page)
+        self.assertIn('networks across both directions', page)
+        self.assertIn('id="test"', page)
+        self.assertIn('href="./signal.svg"', page)
+        variant = (root / "langley-telus/index.html").read_text()
+        self.assertIn('median TELUS download and upload speeds', variant)
+        self.assertIn('href="../signal.svg"', variant)
+        self.assertNotIn('Canadian locations', variant)
+        embed = (root / "embed/index.html").read_text()
+        self.assertIn('content="noindex"', embed)
+        self.assertIn('publishes the public IP', embed)
+        self.assertNotIn('tool-metrics', embed)
+        self.assertIn('href="../#inputs"', embed)
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

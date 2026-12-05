@@ -26,7 +26,7 @@ def build_examples(stage, page, tool):
     median = 5 + status["percentiles"].index(50)
     for slug, region, city, asn, provider in EXAMPLES:
         heading = f"{provider} internet speeds in {city}"
-        description = f"Compare a download result with published M-Lab tests on {provider} AS{asn} in {city}, {region}."
+        description = f"See median {provider} download and upload speeds in {city}, {region}, for {month}. Compare your speed with published M-Lab tests on AS{asn}."
         summaries = []
         for direction in directions:
             row = rows[direction].get((region, city, asn))
@@ -43,10 +43,17 @@ def build_examples(stage, page, tool):
         variant = re.sub(r"<title>.*?</title>", f"<title>{heading} · CoolCode</title>", page)
         variant = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{description}">', variant)
         variant = re.sub(r"<h1>.*?</h1>", f"<h1>{heading}</h1>", variant)
-        variant = variant.replace('<p>Where does your speed sit among tests on the same network, in the same city?</p>', snapshot)
+        variant = variant.replace('<p>Compare your download or upload speed with other tests on the same network in your city.</p>', snapshot)
+        variant = variant.replace('<!-- coverage -->', '<p><a href="../">Compare other Canadian cities and networks</a></p>')
         variant = variant.replace('<body ', f'<body data-region="{region}" data-city="{city}" data-asn="{asn}" ')
         variant = variant.replace('href="./', 'href="../').replace('src="./', 'src="../')
         target = stage / slug
         target.mkdir()
         (target/"index.html").write_text(add_search_metadata(variant, {
             **tool, "url":tool["url"]+slug+"/", "description":description, "title":heading}))
+
+    places = {key[:2] for group in rows.values() for key in group}
+    networks = {key[2] for group in rows.values() for key in group}
+    coverage = (f'<p class="coverage">Latest comparison month · <time datetime="{month}">{month}</time>'
+                f' · {len(places):,} Canadian locations · {len(networks):,} networks across both directions</p>')
+    return page.replace('<!-- coverage -->', coverage)

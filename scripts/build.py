@@ -42,6 +42,29 @@ def metadata(root=ROOT):
     return tool
 
 
+def build_embed(stage, page):
+    # Reuse the full disclosure and controls so the standalone and embedded
+    # tests keep identical consent language and NDT behaviour.
+    panel = re.findall(r'<section class="panel start-test".*?</section>', page, re.S)
+    count = page.count('id="test-start"')
+    if len(panel) != 1 or count != 1 or 'id="test-start"' not in panel[0]:
+        raise ValueError("Expected one speed test panel")
+    controls = panel[0].replace('href="#inputs"', 'href="../#inputs"')
+    target = stage / 'embed'
+    target.mkdir()
+    (target / 'index.html').write_text(f'''<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<base target="_top">
+<title>Internet speed test · CoolCode</title>
+<link rel="stylesheet" href="../style.css">
+<script defer src="../ndt/ndt7.js"></script>
+<script type="module" src="../test-speed.mjs"></script>
+<script type="module" src="../embed.mjs"></script>
+</head><body class="embed"><main>{controls}</main></body></html>''', encoding="utf-8")
+
+
 def build(root=ROOT):
     tool = metadata(root)
     output = root / "dist"
@@ -62,7 +85,8 @@ def build(root=ROOT):
             page = page.replace(placeholder, escape(tool[key], quote=True))
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
-        build_examples(stage, page, tool)
+        build_embed(stage, page)
+        page = build_examples(stage, page, tool)
         index.write_text(add_search_metadata(page,tool), encoding="utf-8")
         (stage / ".nojekyll").touch()
         if output.exists():

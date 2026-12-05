@@ -4,26 +4,28 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{{DESCRIPTION}}">
 <title>{{TITLE}} · CoolCode</title><link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./signal.svg" type="image/svg+xml">
+<meta name="theme-color" content="#171a38">
 <script defer src="./ndt/ndt7.js"></script><script type="module" src="./test-speed.mjs"></script><script type="module" src="./app.js"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
 <body data-project="{{TOOL_ID}}"><header><div class="wrap mast"><a href="https://coolcode.ca/">← CoolCode</a><span>Networks &amp; routing</span></div></header>
-<main class="wrap"><div class="intro"><p class="kicker">Last-Mile Percentile</p><h1>{{TITLE}}</h1><p>Where does your speed sit among tests on the same network, in the same city?</p></div>
-<section class="panel start-test"><h2>Test this connection</h2>
-<p>Run a download and upload test for about 20 seconds. It can use substantial data on fast connections. M-Lab publishes the public IP address, test time and measurements and retains the data indefinitely. <a href="https://www.measurementlab.net/privacy/">M-Lab privacy policy</a>.</p>
-<button id="test-start" type="button">I agree — start speed test</button> <a href="#inputs">Enter my own speed</a>
-<p id="test-state" role="status"></p><strong id="test-readings"></strong></section>
+<main class="wrap"><div class="intro"><p class="kicker brand">Last-Mile Percentile</p><h1>{{TITLE}}</h1><p>Compare your download or upload speed with other tests on the same network in your city.</p><!-- coverage --></div>
+<section class="panel start-test" id="test" tabindex="-1" aria-labelledby="test-label"><div><h2 id="test-label">Test this connection</h2>
+<p>Run a download and upload test for about 20 seconds. It can use substantial data on fast connections. M-Lab publishes the public IP address, test time and measurements and retains the data indefinitely. <a href="https://www.measurementlab.net/privacy/">M-Lab privacy policy</a>.</p></div>
+<div class="test-actions"><button id="test-start" type="button">I agree — start speed test</button> <a href="#inputs">Compare a speed I already know</a></div>
+<div class="progress"><p id="test-state" role="status"></p><strong id="test-readings"></strong><div id="test-links"></div></div></section>
 <nav class="examples" aria-label="Speed comparisons"><a href="./vancouver-telus/">TELUS speeds in Vancouver</a> · <a href="./vancouver-novus/">Novus speeds in Vancouver</a> · <a href="./langley-telus/">TELUS speeds in Langley</a> · <a href="./halifax-eastlink/">Eastlink speeds in Halifax</a></nav>
-<div class="workspace"><section class="panel"><h2>Choose a comparison</h2>
-<form id="inputs"><label>Month<select id="month" disabled></select></label><label>Test direction<select id="direction"><option value="download">Download</option><option value="upload">Upload</option></select></label>
+<div class="workspace" id="inputs" tabindex="-1"><section class="panel"><h2>Choose a comparison</h2>
+<form id="settings"><label>Month<select id="month" disabled></select></label><label>Test direction<select id="direction"><option value="download">Download</option><option value="upload">Upload</option></select></label>
 <label>Province or territory<select id="region" disabled></select></label><label>City<select id="city" disabled></select></label><label>Network (ASN)<select id="asn" disabled></select></label>
 <label class="speed">Your speed in Mbps<input id="speed" type="number" min="0" step="any" inputmode="decimal" value="100" required></label></form>
-<p class="micro">Enter a result from your own speed test. Your number stays in this tab.</p></section>
+<p class="micro">Enter a result from your own speed test. The comparison runs in this tab. Check the city and network before reading your result.</p></section>
 <section aria-label="Comparison result" id="output"><div id="status" role="status">Loading M-Lab measurements…</div>
-<div id="results" hidden><p class="kicker" id="context"></p><h2 id="band" aria-live="polite"></h2><p id="result-text"></p>
-<div class="divider"></div><div class="chart-title"><h3>Published speeds</h3><span>Mbps</span></div><div id="chart"></div>
-<p class="micro">Each bar shows the speed at one published percentile. Bar length uses a linear scale.</p></div></section></div>
+<div id="results" hidden><p class="kicker" id="context"></p><h2 id="band" aria-live="polite"></h2><p id="result-text"></p><p id="median"></p>
+<div class="divider"></div><div class="chart-title"><h3>Published speeds</h3><span>Mbps</span></div><p id="marker"></p><div id="chart"></div>
+<p class="micro">Each bar ends at a published percentile. P25 means about a quarter of tests fell at or below that speed. Bold labels mark the cutoffs around your result.</p></div></section></div>
 <div class="foot"><section><h2>What the band means</h2><p>At the median (P50), roughly half the tests were slower and half were faster. The published cutoffs give a range for your result. Equal cutoffs can span several percentiles.</p></section><section><h2>Who was measured?</h2><p>M-Lab groups voluntary tests by month, estimated city and network number. This extract includes Canadian groups with at least 100 tests in the selected direction. Tests can come from the same connection more than once. City estimates, Wi-Fi and device conditions can affect the comparison.</p>
 <p id="edition"></p><p><a id="source-file" hidden>Selected source Parquet</a> <a href="https://www.measurementlab.net/kb/monthly-stats-dataset/">M-Lab data guide</a> <a href="{{SOURCE_URL}}">Project source</a></p></section></div>
-</main><footer><p><a href="https://coolcode.ca/report/?tool=lastmilepercentile" referrerpolicy="no-referrer">Report an issue</a></p></footer>
+</main><footer class="wrap"><p>By Jeffrey Dyer · <a href="https://coolcode.ca/report/?tool=lastmilepercentile" referrerpolicy="no-referrer">Report an issue</a></p></footer>
 </body></html>
