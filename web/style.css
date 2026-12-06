@@ -22,7 +22,11 @@ header { background:var(--ink) }
 .intro h1 { font:750 clamp(2rem,4.5vw,3.6rem)/1.04 system-ui,sans-serif; letter-spacing:-.055em; margin:.8rem 0 }
 .intro p:not(.kicker) { color:var(--muted); margin-top:.45rem; font-size:1.06rem }
 .intro p.coverage { font-size:.9rem; font-variant-numeric:tabular-nums }
-.cohort-facts { padding-left:1.2rem }
+.cohort-facts { padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1rem }
+.cohort-facts li { background:white; border:1px solid var(--line); border-top:4px solid var(--blue); border-radius:.7rem; padding:1rem; font-variant-numeric:tabular-nums }
+.cohort-facts li + li { border-top-color:#ba4400 }
+.cohort-facts strong { display:block; font-size:clamp(1.5rem,4vw,2.1rem); letter-spacing:-.025em }
+.cohort-facts span { display:block; color:var(--muted); margin-bottom:.5rem }
 .workspace { display:grid; grid-template-columns:minmax(16rem,1fr) minmax(0,1.65fr); gap:1.15rem; align-items:start }
 .panel,#output { border:1px solid var(--line); border-radius:1rem; padding:clamp(1rem,2.4vw,1.65rem); background:white }
 .start-test { background:var(--ink); color:white; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1.25rem 2rem; align-items:center; border:0 }

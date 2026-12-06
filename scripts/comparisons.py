@@ -24,22 +24,30 @@ def build_examples(stage, page, tool):
         for direction in directions
     }
     median = 5 + status["percentiles"].index(50)
+    low, high = (5 + status["percentiles"].index(p) for p in (25, 75))
     for slug, region, city, asn, provider in EXAMPLES:
         heading = f"{provider} internet speeds in {city}"
         description = f"See median {provider} download and upload speeds in {city}, {region}, for {month}. Compare your speed with published M-Lab tests on AS{asn}."
         summaries = []
+        medians = []
         for direction in directions:
             row = rows[direction].get((region, city, asn))
             source = escape(months[month]["sources"][direction]["url"], quote=True)
-            value = (f'{row[median]:,.2f} Mbps median across {row[4]:,} {direction} tests.'
-                     if row else f'No qualifying {direction} group was published.')
-            summaries.append(f'<li><strong>{direction.capitalize()}</strong> · {value} '
+            if row:
+                medians.append(f"{row[median]:,.2f} Mbps {direction}")
+                value = (f'<strong>{row[median]:,.2f} Mbps</strong>Median of {row[4]:,} {direction} tests.'
+                         f'<span>Middle half of tests · {row[low]:,.2f}–{row[high]:,.2f} Mbps</span>')
+            else:
+                value = f'No qualifying {direction} group was published.'
+            summaries.append(f'<li>{direction.capitalize()} {value} '
                              f'<a href="{source}">M-Lab {direction} data (Parquet)</a></li>')
-        snapshot = (f'<p>Published M-Lab tests on {provider} (AS{asn}) in {city}, {region}, '
-                    f'<time datetime="{month}">{month}</time>.</p><ul class="cohort-facts">{"".join(summaries)}</ul>')
-        guide = {"Halifax":"halifax-home-internet", "Vancouver":"vancouver-home-internet"}.get(city)
-        if guide:
-            snapshot += f'<p><a href="/field-notes/{guide}/">Compare home internet in {city}</a></p>'
+        if medians:
+            description = (f"See median {provider} download and upload speeds in {city}, {region}. "
+                           f"M-Lab recorded {' and '.join(medians)} in {month}. Compare your speed on AS{asn}.")
+        snapshot = (f'<p>Voluntary M-Lab tests on {provider} (AS{asn}) in {city}, {region}, '
+                    f'<time datetime="{month}">{month}</time>. One connection can contribute several tests.</p>'
+                    f'<ul class="cohort-facts">{"".join(summaries)}</ul>'
+                    '<p><a href="#inputs">Compare a speed in Mbps</a> · <a href="#test">Run a speed test</a></p>')
         variant = re.sub(r"<title>.*?</title>", f"<title>{heading} · CoolCode</title>", page)
         variant = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{description}">', variant)
         variant = re.sub(r"<h1>.*?</h1>", f"<h1>{heading}</h1>", variant)

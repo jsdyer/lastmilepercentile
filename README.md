@@ -24,7 +24,7 @@ page leaves the test idle until the visitor agrees and starts it. The embed
 posts only its height to the same-origin parent using `coolcode-speed-height`.
 Selecting a measured direction opens that reading in the full comparison.
 The embed is excluded from search. Each city preset publishes both directions
-and source links in its initial HTML. Coverage on the main page counts distinct
+and source links in its initial HTML. Each available direction shows its test count, median and middle half (P25 through P75). Links jump to the manual comparison or optional test on the same page. Coverage on the main page counts distinct
 province/city pairs and network numbers in the latest month, combining directions.
 
 Run the checks below and `python3 tests/browser_smoke.py` with Playwright and

@@ -120,7 +120,10 @@ def main():
                     assert page.locator('link[rel=canonical]').get_attribute('href') == f'https://coolcode.ca/lastmilepercentile/{slug}/'
                     assert page.locator('.intro .cohort-facts li').count() == 2
                     assert page.locator('.intro time').get_attribute('datetime') == month
-                    assert page.locator('.intro a[href="/field-notes/vancouver-home-internet/"]').count() == 1
+                    page.locator('.intro a[href="#inputs"]').click()
+                    assert page.url.endswith('#inputs')
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                    assert not page.locator('.intro a[href*="home-internet"]').count()
                     assert page.locator('script[src="/assets/tool-metrics.js"]').count() == 1
                     for direction in ("download", "upload"):
                         page.locator('#direction').select_option(direction)
