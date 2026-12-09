@@ -78,13 +78,15 @@ def collect(day, publish):
         f"{day} dry run estimated {size:,} bytes. Hard limit {CAP:,} bytes per query."
     )
     if not publish and size > CAP:
-        # Diagnose partition pruning using public schema metadata only.
-        request = urllib.request.Request(
-            "https://bigquery.googleapis.com/bigquery/v2/projects/measurement-lab/datasets/ndt/tables/unified_downloads",
-            headers={"Authorization": "Bearer " + os.environ["MLAB_TOKEN"]},
-        )
-        with urllib.request.urlopen(request, timeout=30) as response:
-            print(json.load(response).get("view", {}).get("query", "")[:8000])
+        # Public dataset and table names help identify smaller aggregate alternatives.
+        for path in ["datasets?maxResults=500","datasets/ndt/tables?maxResults=500","datasets/ndt_intermediate/tables?maxResults=500","datasets/ndt_intermediate/tables/extended_ndt7_downloads"]:
+            request=urllib.request.Request("https://bigquery.googleapis.com/bigquery/v2/projects/measurement-lab/"+path,headers={"Authorization":"Bearer "+os.environ["MLAB_TOKEN"]})
+            try:
+                with urllib.request.urlopen(request,timeout=30) as response:
+                    meta=json.load(response)
+                    print([r["id"] for r in meta.get("datasets",meta.get("tables",[]))])
+                    print(meta.get("view",{}).get("query","")[-4000:])
+            except urllib.error.HTTPError as exc:print(path,exc.code)
     if not 0 <= size <= CAP:
         raise ValueError("Outside cap. No live query submitted.")
     if not publish:
