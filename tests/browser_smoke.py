@@ -83,6 +83,7 @@ def main():
                     day=max(daily)
                     first=daily[day][0]
                     page.wait_for_selector('#night-list .speedbar')
+                    assert 'sample' in page.inner_text('#night-coverage')
                     assert page.input_value('#night-day')==day
                     assert page.locator('#night-list tr').count()==len(daily[day])
                     page.fill('#night-find','AS'+str(first[2]))

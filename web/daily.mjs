@@ -10,6 +10,15 @@ async function load() {
   const dates = Object.keys(days).sort().reverse();
   for (const date of dates) el("day").add(new Option(date, date));
   if (!dates.length) return;
+  const coverage = el("coverage");
+  coverage.textContent = dates.length === 1
+    ? "One date saved so far. A previous speed will appear once the same group has a second sample."
+    : dates.length + " sampled dates from " + dates.at(-1) + " to " + dates[0] + ". Compare each group with its previous available sample.";
+  data("daily-check.json").then(check => {
+    if (check.day === dates[0] && Number.isFinite(Date.parse(check.retrieved))) {
+      coverage.append(" Latest test date " + dates[0] + ", collected " + new Date(check.retrieved).toISOString().slice(0,10) + " UTC.");
+    }
+  }).catch(() => {}); // A missing receipt must never hide a valid comparison.
   const names = new Map();
   function render() {
     const words = el("find").value.trim().toLowerCase().split(/\s+/);
