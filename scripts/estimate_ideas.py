@@ -8,8 +8,8 @@ from scripts import nightly
 def plans(day):
     date = dt.date.fromisoformat(day).isoformat()
     literal = f"DATE '{date}'"
-    downloads = nightly.SQL.replace("@day", literal)
-    yield "Current Canadian downloads", downloads
+    downloads = nightly.SPEED_SQL.replace("@day", literal)
+    yield "Canadian downloads without delay", downloads
     yield "Worldwide groups without country filter", downloads.replace(
         " AND Client.Geo.CountryCode = 'CA'", ""
     )
@@ -17,12 +17,8 @@ def plans(day):
         SELECT APPROX_QUANTILES(a.MeanThroughputMbps,100)[OFFSET(50)]
         FROM `measurement-lab.ndt.unified_downloads`
         WHERE date={literal} AND Client.Geo.CountryCode='CA' AND a.MeanThroughputMbps>=0"""
-    yield "Same groups plus minimum round trip time", downloads.replace(
-        "AS speeds",
-        "AS speeds, APPROX_QUANTILES(IF(a.MinRTT > 0,a.MinRTT,NULL),100)[OFFSET(50)] AS median_min_rtt",
-    ).replace(
-        "SELECT province, city, network, tests,",
-        "SELECT province, city, network, tests, median_min_rtt,",
+    yield "Current downloads with minimum round trip time", nightly.SQL.replace(
+        "@day", literal
     )
     yield "Canadian uploads separately", downloads.replace(
         "unified_downloads", "unified_uploads"

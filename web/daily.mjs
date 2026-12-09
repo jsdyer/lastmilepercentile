@@ -82,17 +82,23 @@ async function load() {
           "median_mbps",
           "p25_mbps",
           "p75_mbps",
+          "timed_tests",
+          "median_min_rtt_ms",
         ],
-        ...rows.map(([p, c, n, t, m, lo = "", hi = ""]) => [
-          date,
-          p,
-          c,
-          n,
-          t,
-          m,
-          lo,
-          hi,
-        ]),
+        ...rows.map(
+          ([p, c, n, t, m, lo = "", hi = "", timed = "", ms = ""]) => [
+            date,
+            p,
+            c,
+            n,
+            t,
+            m,
+            lo,
+            hi,
+            timed,
+            ms,
+          ],
+        ),
       ];
       const a = document.createElement("a");
       a.href = URL.createObjectURL(
@@ -108,7 +114,7 @@ async function load() {
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     };
-    for (const [p, c, n, t, m, lo, hi] of rows) {
+    for (const [p, c, n, t, m, lo, hi, timed, ms] of rows) {
       const row = el("list").insertRow();
       row.insertCell().textContent = c + ", " + p;
       row.insertCell().textContent =
@@ -131,6 +137,17 @@ async function load() {
           ? "Middle half · " + lo.toFixed(2) + " to " + hi.toFixed(2) + " Mbps"
           : "Middle half unavailable for this date";
       speed.append(spread);
+      if (Number.isFinite(ms)) {
+        const delay = document.createElement("small");
+        delay.className = "earlier";
+        delay.textContent =
+          "Typical shortest round trip · " +
+          ms.toFixed(1) +
+          " ms across " +
+          timed.toLocaleString() +
+          " tests";
+        speed.append(delay);
+      }
       const previous = earlier.get(key(p, c, n));
       if (previous) {
         const note = document.createElement("small");

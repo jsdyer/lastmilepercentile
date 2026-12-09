@@ -39,6 +39,41 @@ class Night(unittest.TestCase):
             with self.assertRaises(ValueError):
                 n.validate("2026-01-05", rows)
 
+    def test_speed_and_delay_share_one_query_and_sparse_timings_stay_missing(self):
+        import json
+
+        def row(city, n, ms):
+            return {
+                "f": [
+                    {"v": v}
+                    for v in ["BC", city, "852", "150", "50", "20", "90", n, ms]
+                ]
+            }
+
+        response = {
+            "jobComplete": True,
+            "totalRows": "2",
+            "rows": [row("Langley", "125", "11.2"), row("Vancouver", None, None)],
+        }
+        with patch.object(n.Path, "read_text", return_value="{}"), patch.object(
+            n.Path, "write_text"
+        ) as save, patch.object(
+            n,
+            "post",
+            side_effect=[{"statistics": {"totalBytesProcessed": "123"}}, response],
+        ) as send:
+            n.collect("2026-12-07", True)
+            self.assertEqual(send.call_count, 2)
+            self.assertEqual(
+                send.call_args_list[0].args[1]["configuration"]["query"]["query"],
+                send.call_args.args[1]["query"],
+            )
+            a, b = json.loads(save.call_args.args[0])["2026-12-07"]
+            self.assertEqual(a[7:], [125, 11.2])
+            self.assertEqual(len(b), 7)
+            with self.assertRaises(ValueError):
+                n.validate("2026-12-07", [b + [99, 5]])
+
     def test_saved_day_never_resubmitted(self):
         with patch.object(
             n.Path, "read_text", return_value='{"2026-01-05":[]}'

@@ -5,7 +5,7 @@
 <!-- coolcode:guide -->
 Run the optional M-Lab test or enter a speed in Mbps. Choose a month, city and network. The orange line marks your speed alongside the published cutoffs. For example, P25 to P50 places your speed between the lower quarter and the median of the selected tests.
 The separate single-day chart normally covers Sunday and Wednesday downloads, collected two days later on Tuesdays and Fridays. Browsing the saved samples never triggers a Google query. Search a city, network name or AS number. Each bar represents at least 100 voluntary tests.
-Download filtered groups as CSV. New samples include the middle half of speeds so you can see how much they vary.
+Download filtered groups as CSV. New samples include the middle half of speeds and, where available, the typical shortest round trip to the test server.
 <!-- /coolcode:guide -->
 
 The initial September 2026 edition places 100 Mbps between P25 and P50 for TELUS AS852 in Langley, BC (6,331 download tests) and between P50 and P75 for Eastlink AS11260 in Halifax, NS (4,898). Upload and download sample counts are independent. Your number stays in browser memory. An optional visitor-started NDT7 speed test fills the comparison speed. M-Lab publishes the test address and measurements. Manual comparisons work offline after the monthly file loads.
@@ -69,7 +69,7 @@ Run `bash scripts/connect-google.sh` in Cloud Shell for coolcode-data. Review it
 
 Every run checks the partition two UTC dates back. The live query has a 64 GiB maximum billed per job. Project usage and pricing still apply across jobs. No billing settings are changed. The default automatic dispatch follows the same enable switch, so a watchdog retry can recover a missed run. An already saved day is skipped before submitting the billable job. Only Canadian city, province, network number, test count and approximate median Mbps survive aggregation, for groups of at least 100 tests. Failed or incomplete results leave the previous file alone. The page keeps 30 available days, with older versions in Git. When available, each row shows the previous saved median for that same province, city and network number. Samples can be several days apart and involve different testers. Repeated tests and inferred locations limit comparisons. Late data may change after capture.
 
-The first five columns in each saved row are province, city, ASN, test count and approximate median Mbps. New rows append the 25th and 75th percentiles from the same quantile array. Missing historical ranges stay blank in the CSV. No extra table or test date is read.
+The first five columns in each saved row are province, city, ASN, test count and approximate median Mbps. New rows append the 25th and 75th percentiles from the same quantile array. Missing historical ranges stay blank in the CSV. When at least 100 tests have a positive a.MinRTT in milliseconds, two more fields give that count and the approximate median of those per-test minima. Earlier dates have no inferred delay. No extra table or test date is read.
 
 ### Estimate other ideas without running a query
 
