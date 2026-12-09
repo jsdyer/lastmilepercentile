@@ -91,4 +91,16 @@ footer p { padding-bottom:2rem; font-size:.9rem }
 #night :is(td,th):last-child{min-width:7rem;width:28%}
 #night{scroll-margin-top:1.25rem}
 #night input{max-width:100%}
-@media(max-width:600px){#night td,#night th{padding:.34rem .18rem;font-size:.87rem;overflow-wrap:anywhere}#night :is(td,th):last-child{min-width:4rem}#night table{table-layout:fixed}#night th:nth-child(3){width:17%}}
+@media(max-width:600px){
+ #night table,#night tbody{display:block;width:100%}
+ #night thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #night tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .75rem;padding:.85rem 0;border-top:1px solid var(--line)}
+ #night tbody td{border:0;padding:0;overflow-wrap:anywhere}
+ #night td:first-child{grid-column:1;font-weight:700}
+ #night td:nth-child(2){grid-row:2;grid-column:1/-1}
+ #night td:nth-child(3){grid-column:2;grid-row:1}
+ #night td:nth-child(3)::after{content:" tests"}
+ #night tbody td:last-child{grid-column:1/-1;width:100%;text-align:left;color:var(--blue);font-weight:650}
+ #night td:last-child .speed-value::after{content:" Mbps median"}
+}
+#night .earlier{display:block;margin-top:.25rem;color:var(--muted);font-size:.9rem;font-weight:400}

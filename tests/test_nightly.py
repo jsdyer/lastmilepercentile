@@ -34,3 +34,26 @@ class Night(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 n.validate("2026-01-05", rows)
+
+    def test_saved_day_never_resubmitted(self):
+        with patch.object(
+            n.Path, "read_text", return_value='{"2026-01-05":[]}'
+        ), patch.object(
+            n, "post", return_value={"statistics": {"totalBytesProcessed": "123"}}
+        ) as p:
+            n.collect("2026-01-05", True)
+            self.assertEqual(p.call_count, 1)
+
+    def test_billable_request_has_hard_limit_and_rejects_truncation(self):
+        results = [
+            {"statistics": {"totalBytesProcessed": "123"}},
+            {"jobComplete": True, "pageToken": "more"},
+        ]
+        with patch.object(n.Path, "read_text", return_value="{}"), patch.object(
+            n, "post", side_effect=results
+        ) as p:
+            with self.assertRaises(ValueError):
+                n.collect("2026-01-05", True)
+            self.assertEqual(
+                p.call_args.args[1]["maximumBytesBilled"], str(64 * 1024**3)
+            )

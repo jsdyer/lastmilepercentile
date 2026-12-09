@@ -28,6 +28,14 @@ async function load() {
         tests.toLocaleString() +
         " tests. Busiest first. Bars start at zero and scale to the fastest median shown."
       : "No matching groups for this date. Try a wider area or a different day.";
+    const earlier = new Map();
+    const key = (p, c, n) => JSON.stringify([p, c, n]);
+    for (const date of dates.filter((d) => d < el("day").value)) {
+      for (const [p, c, n, , m] of days[date]) {
+        const id = key(p, c, n);
+        if (!earlier.has(id)) earlier.set(id, { date, m });
+      }
+    }
     for (const [p, c, n, t, m] of rows) {
       const row = el("list").insertRow();
       row.insertCell().textContent = c + ", " + p;
@@ -35,12 +43,27 @@ async function load() {
         (names.get(n) ? names.get(n) + " · " : "") + "AS" + n;
       row.insertCell().textContent = t.toLocaleString();
       const speed = row.insertCell();
-      speed.textContent = m.toFixed(2);
+      const number = document.createElement("span");
+      number.className = "speed-value";
+      number.textContent = m.toFixed(2);
+      speed.append(number);
       const bar = document.createElement("span");
       bar.className = "speedbar";
       bar.style.width = (100 * m) / top + "%";
       bar.setAttribute("aria-hidden", "true");
       speed.append(bar);
+      const previous = earlier.get(key(p, c, n));
+      if (previous) {
+        const note = document.createElement("small");
+        note.className = "earlier";
+        note.textContent =
+          "Previous sample on " +
+          previous.date +
+          " · " +
+          previous.m.toFixed(2) +
+          " Mbps";
+        speed.append(note);
+      }
     }
   }
   el("day").onchange = el("find").oninput = render;
