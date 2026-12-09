@@ -59,18 +59,9 @@ def validate(day, rows):
 
 
 def collect(day, publish):
-    q = dict(
-        query=SQL,
-        useLegacySql=False,
-        parameterMode="NAMED",
-        queryParameters=[
-            dict(
-                name="day",
-                parameterType={"type": "DATE"},
-                parameterValue={"value": day},
-            )
-        ],
-    )
+    # A literal UTC partition also lets the dry run prune views before execution.
+    date = dt.date.fromisoformat(day).isoformat()
+    q = dict(query=SQL.replace("@day", f"DATE '{date}'"), useLegacySql=False)
     preview = post(
         "jobs",
         {
@@ -86,6 +77,14 @@ def collect(day, publish):
     print(
         f"{day} dry run estimated {size:,} bytes. Hard limit {CAP:,} bytes per query."
     )
+    if not publish and size > CAP:
+        # Diagnose partition pruning using public schema metadata only.
+        request = urllib.request.Request(
+            "https://bigquery.googleapis.com/bigquery/v2/projects/measurement-lab/datasets/ndt/tables/unified_downloads",
+            headers={"Authorization": "Bearer " + os.environ["MLAB_TOKEN"]},
+        )
+        with urllib.request.urlopen(request, timeout=30) as response:
+            print(json.load(response).get("view", {}).get("query", "")[:8000])
     if not 0 <= size <= CAP:
         raise ValueError("Outside cap. No live query submitted.")
     if not publish:
