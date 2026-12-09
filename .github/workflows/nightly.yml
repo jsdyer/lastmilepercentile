@@ -7,14 +7,14 @@ on:
       mode:
         type: choice
         default: automatic
-        options: [automatic, preview, publish]
+        options: [automatic, preview, ideas, publish]
 permissions: {}
 concurrency:
   group: mlab-daily
   cancel-in-progress: false
 jobs:
   query:
-    if: github.ref == 'refs/heads/main' && vars.MLAB_PROVIDER != '' && (inputs.mode == 'preview' || inputs.mode == 'publish' || vars.MLAB_TWICE_WEEKLY == 'true')
+    if: github.ref == 'refs/heads/main' && vars.MLAB_PROVIDER != '' && (inputs.mode == 'ideas' || inputs.mode == 'preview' || inputs.mode == 'publish' || vars.MLAB_TWICE_WEEKLY == 'true')
     runs-on: ubuntu-latest
     outputs:
       captured: ${{ steps.collect.outputs.captured }}
@@ -34,7 +34,13 @@ jobs:
           token_format: access_token
           create_credentials_file: false
           export_environment_variables: false
+      - name: Compare possible additions using dry runs only
+        if: inputs.mode == 'ideas'
+        env:
+          MLAB_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 -m scripts.estimate_ideas
       - name: Estimate first and enforce the billing limit
+        if: inputs.mode != 'ideas'
         id: collect
         env:
           MLAB_TOKEN: ${{ steps.auth.outputs.access_token }}

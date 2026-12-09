@@ -27,7 +27,9 @@ class Night(unittest.TestCase):
         n.validate("2026-01-05", [good])
         n.validate("2026-01-05", [good + [2.5, 100]])
         for rows in (
-            [good + [11, 12]], [good + [-1, 15]], [good + [5, None]],
+            [good + [11, 12]],
+            [good + [-1, 15]],
+            [good + [5, None]],
             [],
             [good, good],
             [good + ["extra"]],
@@ -59,3 +61,18 @@ class Night(unittest.TestCase):
             self.assertEqual(
                 p.call_args.args[1]["maximumBytesBilled"], str(64 * 1024**3)
             )
+
+
+class Ideas(unittest.TestCase):
+    def test_all_estimates_are_dry_runs(self):
+        from scripts import estimate_ideas
+
+        with patch.object(
+            n, "post", return_value={"statistics": {"totalBytesProcessed": "100"}}
+        ) as send:
+            estimate_ideas.preview("2026-12-07")
+        self.assertEqual(send.call_count, 8)
+        for call in send.call_args_list:
+            self.assertEqual(call.args[0], "jobs")
+            self.assertIs(call.args[1]["configuration"]["dryRun"], True)
+            self.assertFalse(call.args[1]["configuration"]["query"]["useLegacySql"])
