@@ -42,7 +42,7 @@ jobs:
         run: |
           python3 scripts/nightly.py "$MODE"
           if test -f snapshot.json; then echo 'captured=true' >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.collect.outputs.captured == 'true'
         with:
           name: daily
