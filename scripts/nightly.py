@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://bigquery.googleapis.com/bigquery/v2/projects/coolcode-data/"
-CAP = 10 * 1024**3
+CAP = 64 * 1024**3
 SQL = """SELECT Client.Geo.Subdivision1ISOCode AS province, Client.Geo.City AS city,
  Client.Network.ASNumber AS network, COUNT(*) AS tests,
  APPROX_QUANTILES(a.MeanThroughputMbps, 100)[OFFSET(50)] AS mbps
@@ -77,19 +77,12 @@ def collect(day, publish):
     print(
         f"{day} dry run estimated {size:,} bytes. Hard limit {CAP:,} bytes per query."
     )
-    if not publish and size > CAP:
-        # Public dataset and table names help identify smaller aggregate alternatives.
-        for path in ["datasets?maxResults=500","datasets/ndt/tables?maxResults=500","datasets/ndt_intermediate/tables?maxResults=500","datasets/ndt_intermediate/tables/extended_ndt7_downloads"]:
-            request=urllib.request.Request("https://bigquery.googleapis.com/bigquery/v2/projects/measurement-lab/"+path,headers={"Authorization":"Bearer "+os.environ["MLAB_TOKEN"]})
-            try:
-                with urllib.request.urlopen(request,timeout=30) as response:
-                    meta=json.load(response)
-                    print([r["id"] for r in meta.get("datasets",meta.get("tables",[]))])
-                    print(meta.get("view",{}).get("query","")[-4000:])
-            except urllib.error.HTTPError as exc:print(path,exc.code)
     if not 0 <= size <= CAP:
         raise ValueError("Outside cap. No live query submitted.")
     if not publish:
+        return
+    if day in json.loads((ROOT / "web/data/nightly.json").read_text()):
+        print("Already collected this date. No additional query.")
         return
     res = post(
         "queries",
@@ -114,7 +107,14 @@ def collect(day, publish):
         p, c, n, t, m = [x["v"] for x in row["f"]]
         rows.append([p, c, int(n), int(t), round(float(m), 2)])
     validate(day, rows)
-    print(len(rows), "Canadian city/network groups")
+    print(
+        len(rows),
+        "Canadian city/network groups",
+        res.get("totalBytesBilled", "unknown"),
+        "bytes billed",
+        res.get("totalBytesProcessed", "unknown"),
+        "processed",
+    )
     Path("snapshot.json").write_text(json.dumps({day: rows}))
 
 
@@ -125,6 +125,15 @@ def merge():
     if len(fresh) != 1:
         raise ValueError("Expected one day")
     days.update(fresh)
+    (dest.parent / "daily-check.json").write_text(
+        json.dumps(
+            dict(
+                retrieved=dt.datetime.now(dt.timezone.utc).isoformat(),
+                day=next(iter(fresh)),
+            )
+        )
+        + "\n"
+    )
     for k, v in days.items():
         validate(k, v)
     dest.write_text(

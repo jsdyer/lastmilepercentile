@@ -1,21 +1,23 @@
 name: Canadian M-Lab daily medians
 on:
   schedule:
-    - cron: '17 12 * * *'
+    - cron: '17 12 * * 2,5'
   workflow_dispatch:
     inputs:
       mode:
         type: choice
-        default: preview
-        options: [preview, publish]
+        default: automatic
+        options: [automatic, preview, publish]
 permissions: {}
 concurrency:
   group: mlab-daily
   cancel-in-progress: false
 jobs:
   query:
-    if: github.ref == 'refs/heads/main' && vars.MLAB_PROVIDER != '' && (github.event_name == 'workflow_dispatch' || vars.MLAB_NIGHTLY == 'true')
+    if: github.ref == 'refs/heads/main' && vars.MLAB_PROVIDER != '' && (inputs.mode == 'preview' || inputs.mode == 'publish' || vars.MLAB_TWICE_WEEKLY == 'true')
     runs-on: ubuntu-latest
+    outputs:
+      captured: ${{ steps.collect.outputs.captured }}
     timeout-minutes: 6
     permissions:
       contents: read
@@ -33,12 +35,15 @@ jobs:
           create_credentials_file: false
           export_environment_variables: false
       - name: Estimate first and enforce the billing limit
+        id: collect
         env:
           MLAB_TOKEN: ${{ steps.auth.outputs.access_token }}
-          MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode || 'preview' }}
-        run: python3 scripts/nightly.py "$MODE"
+          MODE: ${{ inputs.mode == 'preview' && 'preview' || 'publish' }}
+        run: |
+          python3 scripts/nightly.py "$MODE"
+          if test -f snapshot.json; then echo 'captured=true' >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+        if: steps.collect.outputs.captured == 'true'
         with:
           name: daily
           path: snapshot.json
@@ -46,7 +51,7 @@ jobs:
           retention-days: 1
   record:
     needs: query
-    if: github.event_name == 'schedule' || inputs.mode == 'publish'
+    if: needs.query.outputs.captured == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -63,7 +68,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/nightly.py merge
-          git add web/data/nightly.json
+          git add web/data/nightly.json web/data/daily-check.json
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record Canadian M-Lab daily medians'
             git push origin HEAD:main

@@ -26,7 +26,7 @@
 <div class="divider"></div><div class="chart-title"><h3>Published speeds</h3><span>Mbps</span></div><p id="marker"></p><div id="chart"></div>
 <p class="micro">Each bar ends at a published percentile. P25 means about a quarter of tests fell at or below that speed. Bold labels mark the cutoffs around your result.</p></div></section></div>
 <section hidden id="night" class="panel"><h2>How fast were downloads on one day?</h2>
-<p>Pick a UTC date and search for a Canadian city or network number. Half the tests were roughly below the middle speed and half above. People choose when to test and can test more than once. These numbers describe the tests and cannot tell you what a household will get.</p>
+<p>We sample twice a week. Pick a UTC date and search for a Canadian city or network number. Half the tests were roughly below the middle speed and half above. People choose when to test and can test more than once. These numbers describe the tests and cannot tell you what a household will get.</p>
 <label>Day <select id="night-day"></select></label> <label>City, province or network <input id="night-find" type="search" placeholder="Halifax or AS852"></label>
 <p id="night-count" role="status"></p><div style="overflow:auto"><table><thead><tr><th>City</th><th>Network</th><th>Tests</th><th>Middle speed (Mbps)</th></tr></thead><tbody id="night-list"></tbody></table></div>
 <p>From <a href="https://www.measurementlab.net/tests/ndt/">Measurement Lab NDT</a> unified downloads. Each row needs at least 100 tests. Locations are approximate. Days with no saved result are omitted. The monthly comparison above uses a separate release.</p></section><script type="module" src="./daily.mjs"></script>
