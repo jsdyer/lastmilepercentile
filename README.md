@@ -4,6 +4,7 @@
 
 <!-- coolcode:guide -->
 Run the optional M-Lab test or enter a speed in Mbps. Choose a month, city and network. The orange line marks your speed alongside the published cutoffs. For example, P25 to P50 places your speed between the lower quarter and the median of the selected tests.
+The separate single-day chart samples Canadian downloads on Tuesdays and Fridays. Search a city, network name or AS number. Each bar represents at least 100 voluntary tests.
 <!-- /coolcode:guide -->
 
 The initial September 2026 edition places 100 Mbps between P25 and P50 for TELUS AS852 in Langley, BC (6,331 download tests) and between P50 and P75 for Eastlink AS11260 in Halifax, NS (4,898). Upload and download sample counts are independent. Your number stays in browser memory. An optional visitor-started NDT7 speed test fills the comparison speed. M-Lab publishes the test address and measurements. Manual comparisons work offline after the monthly file loads.

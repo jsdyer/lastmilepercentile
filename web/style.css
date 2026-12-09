@@ -87,3 +87,8 @@ footer p { padding-bottom:2rem; font-size:.9rem }
 #context { text-transform:none; letter-spacing:.025em }
 .intro h1 { text-wrap:balance }
 #night[hidden]{display:none}#night{margin-block:1.5rem}#night table{width:100%;text-align:left}#night td,#night th{padding:.5rem;border-bottom:1px solid currentColor}#night :is(td,th):nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+#night .speedbar{height:.46rem;border-radius:4px;background:#2269ae;display:block;margin-top:.25rem}
+#night :is(td,th):last-child{min-width:7rem;width:28%}
+#night{scroll-margin-top:1.25rem}
+#night input{max-width:100%}
+@media(max-width:600px){#night td,#night th{padding:.34rem .18rem;font-size:.87rem;overflow-wrap:anywhere}#night :is(td,th):last-child{min-width:4rem}#night table{table-layout:fixed}#night th:nth-child(3){width:17%}}

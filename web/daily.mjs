@@ -1,32 +1,73 @@
 const el = (id) => document.getElementById("night-" + id);
+async function data(file) {
+  const r = await fetch(new URL("./data/" + file, import.meta.url));
+  if (!r.ok) throw Error("Unavailable edition");
+  return r.json();
+}
 async function load() {
-  const response = await fetch("./data/nightly.json");
-  if (!response.ok) return;
-  const days = await response.json();
-  for (const date of Object.keys(days).sort().reverse())
-    el("day").add(new Option(date, date));
-  if (!el("day").value) return;
+  if (!el("day")) return;
+  const days = await data("nightly.json");
+  const dates = Object.keys(days).sort().reverse();
+  for (const date of dates) el("day").add(new Option(date, date));
+  if (!dates.length) return;
+  const names = new Map();
   function render() {
-    const q = el("find").value.trim().toLowerCase();
-    const rows = days[el("day").value].filter(([p, c, n]) =>
-      (c + ", " + p + " AS" + n).toLowerCase().includes(q),
-    );
+    const words = el("find").value.trim().toLowerCase().split(/\s+/);
+    const rows = days[el("day").value].filter(([p, c, n]) => {
+      const haystack = [c, p, "AS" + n, names.get(n)].join(" ").toLowerCase();
+      return words.every((w) => haystack.includes(w.replace(/,$/, "")));
+    });
     el("list").replaceChildren();
-    el("count").textContent =
-      rows.length + " matching groups, ordered by number of tests.";
+    const top = Math.max(1, ...rows.map((r) => r[4]));
+    const tests = rows.reduce((sum, r) => sum + r[3], 0);
+    el("count").textContent = rows.length
+      ? rows.length.toLocaleString() +
+        " matching " +
+        (rows.length === 1 ? "group" : "groups") +
+        " covering " +
+        tests.toLocaleString() +
+        " tests. Busiest first. Bars start at zero and scale to the fastest median shown."
+      : "No matching groups for this date. Try a wider area or a different day.";
     for (const [p, c, n, t, m] of rows) {
       const row = el("list").insertRow();
-      for (const value of [
-        c + ", " + p,
-        "AS" + n,
-        t.toLocaleString(),
-        m.toFixed(1),
-      ])
-        row.insertCell().textContent = value;
+      row.insertCell().textContent = c + ", " + p;
+      row.insertCell().textContent =
+        (names.get(n) ? names.get(n) + " · " : "") + "AS" + n;
+      row.insertCell().textContent = t.toLocaleString();
+      const speed = row.insertCell();
+      speed.textContent = m.toFixed(2);
+      const bar = document.createElement("span");
+      bar.className = "speedbar";
+      bar.style.width = (100 * m) / top + "%";
+      bar.setAttribute("aria-hidden", "true");
+      speed.append(bar);
     }
   }
   el("day").onchange = el("find").oninput = render;
   render();
-  document.getElementById("night").hidden = false;
+  const panel = document.getElementById("night");
+  panel.hidden = false;
+  if (el("jump")) el("jump").hidden = false;
+  if (location.hash === "#night") panel.scrollIntoView();
+  // A name comes only from the monthly edition. An unfamiliar network keeps its AS number.
+  try {
+    const month = (await data("status.json")).months[0].month;
+    for (const [, , asn, name] of await data(month + "-download.json"))
+      if (name && name !== "AS" + asn) names.set(asn, name);
+    el("names").textContent =
+      "Network names come from the " +
+      month +
+      " monthly download file. Names can change and one network can serve several brands. Use the AS number to match networks.";
+    render();
+  } catch {
+    el("names").textContent = "Only network numbers are available right now.";
+  }
 }
-load().catch(() => {}); // The optional daily file must never interrupt monthly comparisons.
+load().catch(() => {
+  const jump = el("jump");
+  if (jump) {
+    jump.hidden = false;
+    jump.textContent =
+      "The separate daily sample could not load. Try reloading the page.";
+  }
+});

@@ -78,6 +78,18 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.locator("#band").wait_for()
                 assert "tests on" in page.locator("#result-text").inner_text()
+                daily=json.loads((ROOT/'dist/data/nightly.json').read_text())
+                if daily:
+                    day=max(daily)
+                    first=daily[day][0]
+                    page.wait_for_selector('#night-list .speedbar')
+                    assert page.input_value('#night-day')==day
+                    assert page.locator('#night-list tr').count()==len(daily[day])
+                    page.fill('#night-find','AS'+str(first[2]))
+                    assert f'{first[4]:.2f}' in page.inner_text('#night-list')
+                    page.fill('#night-find','nowhere-example-test')
+                    assert 'No matching' in page.inner_text('#night-count')
+                    page.fill('#night-find','')
                 latest=page.locator("#month").input_value()
                 if latest == "2026-09":
                     assert page.locator("#band").inner_text() == "Between P25 and P50"

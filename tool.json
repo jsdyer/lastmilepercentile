@@ -10,7 +10,10 @@
     "ASN",
     "ISP",
     "M-Lab",
-    "bandwidth"
+    "bandwidth",
+    "daily downloads",
+    "city medians",
+    "BigQuery"
   ],
   "icon": "chart-no-axes-combined",
   "url": "/lastmilepercentile/",
