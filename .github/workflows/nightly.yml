@@ -1,0 +1,71 @@
+name: Canadian M-Lab daily medians
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        default: preview
+        options: [preview, publish]
+permissions: {}
+concurrency:
+  group: mlab-daily
+  cancel-in-progress: false
+jobs:
+  query:
+    if: github.ref == 'refs/heads/main' && vars.MLAB_PROVIDER != '' && (github.event_name == 'workflow_dispatch' || vars.MLAB_NIGHTLY == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v3
+        id: auth
+        with:
+          workload_identity_provider: ${{ vars.MLAB_PROVIDER }}
+          service_account: github-actions@coolcode-data.iam.gserviceaccount.com
+          token_format: access_token
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Estimate first and enforce the billing limit
+        env:
+          MLAB_TOKEN: ${{ steps.auth.outputs.access_token }}
+          MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode || 'preview' }}
+        run: python3 scripts/nightly.py "$MODE"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'schedule' || inputs.mode == 'publish'
+        with:
+          name: daily
+          path: snapshot.json
+          if-no-files-found: error
+          retention-days: 1
+  record:
+    needs: query
+    if: github.event_name == 'schedule' || inputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: daily
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/nightly.py merge
+          git add web/data/nightly.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record Canadian M-Lab daily medians'
+            git push origin HEAD:main
+          fi
+          gh workflow run pages.yml --ref main

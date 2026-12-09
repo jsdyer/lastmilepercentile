@@ -86,3 +86,4 @@ footer p { padding-bottom:2rem; font-size:.9rem }
 .embed .progress a { display:inline-block; margin:.4rem 1rem 0 0 }
 #context { text-transform:none; letter-spacing:.025em }
 .intro h1 { text-wrap:balance }
+#night[hidden]{display:none}#night{margin-block:1.5rem}#night table{width:100%;text-align:left}#night td,#night th{padding:.5rem;border-bottom:1px solid currentColor}#night :is(td,th):nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}

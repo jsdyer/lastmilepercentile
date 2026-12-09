@@ -60,3 +60,9 @@ This is an interim mitigation, not a scheduling guarantee: GitHub does not docum
 <!-- /schedule-reliability -->
 
 The ready-to-use Vancouver comparisons open [TELUS AS852](https://coolcode.ca/lastmilepercentile/vancouver-telus/) and [Novus AS40029](https://coolcode.ca/lastmilepercentile/vancouver-novus/). Each preset publishes the month, both sample counts, median speeds and the two original M-Lab data files before JavaScript runs.
+
+## Optional daily Canadian downloads
+
+Run `bash scripts/connect-google.sh` in Cloud Shell for coolcode-data. Review its IAM changes first. Use the printed provider name as Actions repository variable `MLAB_PROVIDER`. The dedicated pool must remain exclusive to this workflow. No private key is needed. Run nightly.yml manually in preview mode to verify M-Lab access and inspect estimated bytes. Then run publish once and verify Pages. Set repository variable `MLAB_NIGHTLY=true` to repeat at 12:17 UTC. Delete that variable to stop scheduled queries. The weekly monthly release works independently.
+
+Every run checks the partition two UTC dates back. The live query has a 10 GiB maximum billed per job. Project usage and pricing still apply across jobs. No billing settings are changed. Only Canadian city, province, network number, test count and approximate median Mbps survive aggregation, for groups of at least 100 tests. Failed or incomplete results leave the previous file alone. The page keeps 30 available days, with older versions in Git. Repeated tests and inferred locations limit comparisons. Late data may change after capture.
