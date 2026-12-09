@@ -13,7 +13,8 @@
     "bandwidth",
     "daily downloads",
     "city medians",
-    "BigQuery"
+    "BigQuery",
+    "speed history"
   ],
   "icon": "chart-no-axes-combined",
   "url": "/lastmilepercentile/",
@@ -22,7 +23,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Measurement Lab publishes monthly speed percentiles and test counts by city and network.",
+    "detail": "Compare with monthly M-Lab results. A separate twice-weekly sample shows Canadian download speeds by city and network. Download the visible groups as CSV.",
     "cadence": "Weekly",
     "probes": [
       {
