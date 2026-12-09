@@ -11,14 +11,31 @@ async function load() {
   for (const date of dates) el("day").add(new Option(date, date));
   if (!dates.length) return;
   const coverage = el("coverage");
-  coverage.textContent = dates.length === 1
-    ? "One date saved so far. A previous speed will appear once the same group has a second sample."
-    : dates.length + " sampled dates from " + dates.at(-1) + " to " + dates[0] + ". Compare each group with its previous available sample.";
-  data("daily-check.json").then(check => {
-    if (check.day === dates[0] && Number.isFinite(Date.parse(check.retrieved))) {
-      coverage.append(" Latest test date " + dates[0] + ", collected " + new Date(check.retrieved).toISOString().slice(0,10) + " UTC.");
-    }
-  }).catch(() => {}); // A missing receipt must never hide a valid comparison.
+  coverage.textContent =
+    dates.length === 1
+      ? "One date saved so far. A previous speed will appear once the same group has a second sample."
+      : dates.length +
+        " sampled dates from " +
+        dates.at(-1) +
+        " to " +
+        dates[0] +
+        ". Compare each group with its previous available sample.";
+  data("daily-check.json")
+    .then((check) => {
+      if (
+        check.day === dates[0] &&
+        Number.isFinite(Date.parse(check.retrieved))
+      ) {
+        coverage.append(
+          " Latest test date " +
+            dates[0] +
+            ", collected " +
+            new Date(check.retrieved).toISOString().slice(0, 10) +
+            " UTC.",
+        );
+      }
+    })
+    .catch(() => {}); // A missing receipt must never hide a valid comparison.
   const names = new Map();
   function render() {
     const words = el("find").value.trim().toLowerCase().split(/\s+/);
@@ -45,7 +62,53 @@ async function load() {
         if (!earlier.has(id)) earlier.set(id, { date, m });
       }
     }
-    for (const [p, c, n, t, m] of rows) {
+    const csv = el("csv");
+    csv.disabled = !rows.length;
+    csv.onclick = () => {
+      const date = el("day").value;
+      const quote = (v) =>
+        '"' +
+        String(v)
+          .replace(/^(\s*[=+@-])/, "'$1")
+          .replaceAll('"', '""') +
+        '"';
+      const lines = [
+        [
+          "date_utc",
+          "province",
+          "city",
+          "asn",
+          "tests",
+          "median_mbps",
+          "p25_mbps",
+          "p75_mbps",
+        ],
+        ...rows.map(([p, c, n, t, m, lo = "", hi = ""]) => [
+          date,
+          p,
+          c,
+          n,
+          t,
+          m,
+          lo,
+          hi,
+        ]),
+      ];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(
+          [
+            lines.map((line) => line.map(quote).join(",")).join("\r\n") +
+              "\r\n",
+          ],
+          { type: "text/csv;charset=utf-8" },
+        ),
+      );
+      a.download = "mlab-canada-" + date + ".csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    };
+    for (const [p, c, n, t, m, lo, hi] of rows) {
       const row = el("list").insertRow();
       row.insertCell().textContent = c + ", " + p;
       row.insertCell().textContent =
@@ -61,6 +124,13 @@ async function load() {
       bar.style.width = (100 * m) / top + "%";
       bar.setAttribute("aria-hidden", "true");
       speed.append(bar);
+      const spread = document.createElement("small");
+      spread.className = "earlier";
+      spread.textContent =
+        Number.isFinite(lo) && Number.isFinite(hi)
+          ? "Middle half · " + lo.toFixed(2) + " to " + hi.toFixed(2) + " Mbps"
+          : "Middle half unavailable for this date";
+      speed.append(spread);
       const previous = earlier.get(key(p, c, n));
       if (previous) {
         const note = document.createElement("small");

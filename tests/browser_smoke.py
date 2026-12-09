@@ -88,6 +88,13 @@ def main():
                     assert page.locator('#night-list tr').count()==len(daily[day])
                     page.fill('#night-find','AS'+str(first[2]))
                     assert f'{first[4]:.2f}' in page.inner_text('#night-list')
+                    assert 'Middle half' in page.inner_text('#night-list')
+                    with page.expect_download() as download:
+                        page.click('#night-csv')
+                    import csv
+                    with download.value.path().open() as handle:
+                        exported=list(csv.DictReader(handle))
+                    assert exported and all(x['asn']==str(first[2]) for x in exported)
                     page.fill('#night-find','nowhere-example-test')
                     assert 'No matching' in page.inner_text('#night-count')
                     page.fill('#night-find','')

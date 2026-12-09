@@ -25,7 +25,9 @@ class Night(unittest.TestCase):
     def test_public(self):
         good = ["NS", "Halifax", 123, 100, 10.4]
         n.validate("2026-01-05", [good])
+        n.validate("2026-01-05", [good + [2.5, 100]])
         for rows in (
+            [good + [11, 12]], [good + [-1, 15]], [good + [5, None]],
             [],
             [good, good],
             [good + ["extra"]],

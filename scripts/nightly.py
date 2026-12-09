@@ -6,14 +6,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://bigquery.googleapis.com/bigquery/v2/projects/coolcode-data/"
 CAP = 64 * 1024**3
-SQL = """SELECT Client.Geo.Subdivision1ISOCode AS province, Client.Geo.City AS city,
+SQL = """WITH grouped AS (SELECT Client.Geo.Subdivision1ISOCode AS province, Client.Geo.City AS city,
  Client.Network.ASNumber AS network, COUNT(*) AS tests,
- APPROX_QUANTILES(a.MeanThroughputMbps, 100)[OFFSET(50)] AS mbps
+ APPROX_QUANTILES(a.MeanThroughputMbps, 100) AS speeds
 FROM `measurement-lab.ndt.unified_downloads`
 WHERE date = @day AND Client.Geo.CountryCode = 'CA'
  AND Client.Geo.City != '' AND Client.Geo.Subdivision1ISOCode != ''
  AND Client.Network.ASNumber > 0 AND a.MeanThroughputMbps >= 0
-GROUP BY province, city, network HAVING COUNT(*) >= 100
+GROUP BY province, city, network HAVING COUNT(*) >= 100)
+SELECT province, city, network, tests, speeds[OFFSET(50)] AS median_mbps,
+ speeds[OFFSET(25)] AS low_mbps, speeds[OFFSET(75)] AS high_mbps FROM grouped
 ORDER BY tests DESC, province, city, network"""
 
 
@@ -40,9 +42,9 @@ def validate(day, rows):
         raise ValueError("Expected a dated, nonempty aggregate")
     seen = set()
     for r in rows:
-        if not isinstance(r, list) or len(r) != 5:
+        if not isinstance(r, list) or len(r) not in (5, 7):
             raise ValueError("Unexpected aggregate")
-        p, c, n, t, m = r
+        p, c, n, t, m, *spread = r
         if (
             not all(type(x) == str and x.strip() and len(x) <= 150 for x in (p, c))
             or type(n) != int
@@ -52,6 +54,8 @@ def validate(day, rows):
             or type(m) not in (int, float)
             or not math.isfinite(m)
             or m < 0
+            or any(type(v) not in (int, float) or not math.isfinite(v) for v in spread)
+            or (spread and not 0 <= spread[0] <= m <= spread[1])
             or (p, c, n) in seen
         ):
             raise ValueError("Invalid city/network summary")
@@ -104,8 +108,8 @@ def collect(day, publish):
         raise ValueError("Incomplete results")
     rows = []
     for row in res["rows"]:
-        p, c, n, t, m = [x["v"] for x in row["f"]]
-        rows.append([p, c, int(n), int(t), round(float(m), 2)])
+        p, c, n, t, m, low, high = [x["v"] for x in row["f"]]
+        rows.append([p, c, int(n), int(t), *(round(float(v), 2) for v in (m, low, high))])
     validate(day, rows)
     print(
         len(rows),
