@@ -1,3 +1,4 @@
+import {plan} from './transfer.mjs';
 import {bracket} from './band.mjs';
 const $ = id => document.getElementById(id);
 const fmt = Intl.NumberFormat('en-CA', {maximumFractionDigits: 2});
@@ -82,6 +83,26 @@ function display() {
     bar.append(label,track,val); return bar;
   }));
 }
+// A file estimate needs no network, city, ISP or monthly data.
+function transferPlan() {
+  const speed = $('speed').valueAsNumber;
+  const direction = $('direction').value;
+  const file = plan(speed, direction);
+  $('transfer-plan').hidden = !Number.isFinite(speed);
+  $('file-links').hidden = $('file-note').hidden = !file;
+  $('file-label').textContent = '1 GB ' + direction;
+  if (!file) {
+    $('file-time').textContent = 'For a simulation, use 0.0001 to 100,000 Mbps.';
+    for (const id of ['bench', 'modem']) $(id).removeAttribute('href');
+    return;
+  }
+  $('file-time').textContent = file.time + ' at ' + file.rate + '\u00a0Mbps';
+  $('bench').href = '/measurebench/' + file.fragment;
+  $('modem').href = '/slowweb/' + file.fragment;
+}
+$('speed').addEventListener('input', transferPlan);
+$('direction').addEventListener('change', transferPlan);
+window.addEventListener('pageshow', transferPlan);
 $('settings').addEventListener('submit', e=>e.preventDefault());
 $('month').onchange = $('direction').onchange = () => load();
 $('region').onchange = () => cities(); $('city').onchange = () => networks(); $('asn').onchange = display; $('speed').oninput = display;
@@ -103,10 +124,12 @@ function readComparison() {
     $('speed').value = '';
     display();
   }
+  transferPlan();
   $('inputs').focus();
   $('inputs').scrollIntoView();
 }
 readComparison();
+transferPlan();
 window.addEventListener('hashchange', readComparison);
 try {
   status = await json('data/status.json');

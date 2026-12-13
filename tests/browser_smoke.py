@@ -26,6 +26,13 @@ def check_embed(page, base):
     page.goto(base + '#speed=217.56&direction=upload')
     page.wait_for_function("location.hash === '#inputs' && document.querySelector('#result-text').textContent.includes('217.56 Mbps upload')")
     assert page.locator('#marker').is_visible()
+    assert page.get_attribute('#modem','href') == '/slowweb/#upload-mbps=217.56'
+    assert page.get_attribute('#bench','href') == '/measurebench/#upload-mbps=217.56'
+    page.fill('#speed','0')
+    assert page.is_hidden('#file-links')
+    assert page.get_attribute('#bench','href') is None
+    page.fill('#speed','100')
+    assert '1 min 20 s' in page.inner_text('#file-time')
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.goto(base + '#speed=-2')
     page.wait_for_function("document.querySelector('#speed').value === ''")
@@ -133,6 +140,11 @@ def main():
                 assert float(page.locator("#speed").input_value()) == 125.2
                 page.locator("#direction").select_option("upload")
                 assert float(page.locator("#speed").input_value()) == 60
+                assert page.get_attribute('#bench','href') == '/measurebench/#upload-mbps=60'
+                page.get_by_text("Simulate download", exact=False).click()
+                assert page.get_attribute('#modem','href') == '/slowweb/#download-mbps=125.2'
+                assert page.input_value("#direction") == "download"
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 status = json.loads((ROOT / "dist/data/status.json").read_text())
                 month = status["end"]
                 for slug, asn in [("vancouver-telus", "852"), ("vancouver-novus", "40029")]:

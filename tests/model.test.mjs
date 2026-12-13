@@ -24,3 +24,14 @@ test('every published cohort matches its month and has ordered boundaries',()=>{
   }
   assert.equal(count,meta.cohorts);
 });
+
+import {plan} from '../web/transfer.mjs';
+test('simulate a decimal GB from a direction and rate alone', () => {
+  assert.deepEqual(plan(100, 'download'), {rate:100, time:'1 min 20 s', fragment:'#download-mbps=100'});
+  assert.equal(plan(317.124, 'upload').fragment, '#upload-mbps=317.124');
+  assert.equal(plan(100000, 'download').time, '0.08 s');
+  assert.equal(plan(.0001, 'download').time, '925 d 22 h 13 min 20 s');
+  assert.equal(plan(8000 / 59.8, 'upload').time, '1 min');
+  for (const rate of [NaN, 0, Infinity, .00001, 100001, -4, '12']) assert.equal(plan(rate, 'download'), null);
+  assert.equal(plan(300, 'download&other'), null);
+});

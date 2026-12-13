@@ -20,7 +20,16 @@
 <form id="settings"><label>Month<select id="month" disabled></select></label><label>Test direction<select id="direction"><option value="download">Download</option><option value="upload">Upload</option></select></label>
 <label>Province or territory<select id="region" disabled></select></label><label>City<select id="city" disabled></select></label><label>Network (ASN)<select id="asn" disabled></select></label>
 <label class="speed">Your speed in Mbps<input id="speed" type="number" min="0" step="any" inputmode="decimal" value="100" required></label></form>
-<p class="micro">Enter a result from your own speed test. The comparison runs in this tab. Check the city and network before reading your result.</p></section>
+<p class="micro">Enter a result from your own speed test. The comparison runs in this tab. Check the city and network before reading your result.</p>
+<section id="transfer-plan" aria-label="Estimate a file transfer" tabindex="-1" hidden>
+<p class="kicker" id="file-label"></p>
+<strong id="file-time"></strong>
+<p id="file-note" class="micro">Estimate at a steady speed. Only the rate and direction go to the simulator. No file is sent.</p>
+<div id="file-links">
+<a id="bench" referrerpolicy="no-referrer">Set a deadline <span>Measure Bench →</span></a>
+<a id="modem" referrerpolicy="no-referrer">Race dial-up <span>Slow Web →</span></a>
+</div>
+</section></section>
 <section aria-label="Comparison result" id="output"><div id="status" role="status">Loading M-Lab measurements…</div>
 <div id="results" hidden><p class="kicker" id="context"></p><h2 id="band" aria-live="polite"></h2><p id="result-text"></p><p id="median"></p>
 <div class="divider"></div><div class="chart-title"><h3>Published speeds</h3><span>Mbps</span></div><p id="marker"></p><div id="chart"></div>

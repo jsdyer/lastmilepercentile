@@ -3,7 +3,7 @@
 [Open Last-Mile Percentile](https://coolcode.ca/lastmilepercentile/) to compare a download or upload speed with a distribution of voluntary tests on a particular Canadian network.
 
 <!-- coolcode:guide -->
-Run the optional M-Lab test or enter a speed in Mbps. Choose a month, city and network. The orange line marks your speed alongside the published cutoffs. For example, P25 to P50 places your speed between the lower quarter and the median of the selected tests.
+Run the optional M-Lab test or enter a speed in Mbps. At 100 Mbps a 1 GB download takes 80 seconds. Try another size in Measure Bench or replay it against dial-up in Slow Web. Choose a month, city and network to compare with other tests. The orange line marks your speed alongside the published cutoffs. For example, P25 to P50 places your speed between the lower quarter and the median of the selected tests.
 The separate single-day chart normally covers Sunday and Wednesday downloads, collected two days later on Tuesdays and Fridays. Browsing the saved samples never triggers a Google query. Search a city, network name or AS number. Each bar represents at least 100 voluntary tests.
 Download filtered groups as CSV. New samples include the middle half of speeds and, where available, the typical shortest round trip to the test server.
 <!-- /coolcode:guide -->
@@ -11,6 +11,12 @@ Download filtered groups as CSV. New samples include the middle half of speeds a
 The initial September 2026 edition places 100 Mbps between P25 and P50 for TELUS AS852 in Langley, BC (6,331 download tests) and between P50 and P75 for Eastlink AS11260 in Halifax, NS (4,898). Upload and download sample counts are independent. Your number stays in browser memory. An optional visitor-started NDT7 speed test fills the comparison speed. M-Lab publishes the test address and measurements. Manual comparisons work offline after the monthly file loads.
 
 The bundled Apache-2.0 M-Lab client and worker files in `web/ndt/` are from [ndt7-js commit 1b6da4c](https://github.com/m-lab/ndt7-js/tree/1b6da4cd7743fba0b3bbff5d78815abcc95c87d1). Run the test only after reading the consent text.
+
+## Simulate a transfer
+
+Select **Simulate download** or **Simulate upload** after testing, or edit the speed and direction above the transfer card. The estimate uses 8,000 megabits per decimal GB at constant throughput. The network comparison and the estimate are independent. A missing comparison group never blocks a simulation.
+
+Each link carries a single numeric field such as `#download-mbps=125.2` or `#upload-mbps=20` to the chosen tool. Browser requests omit fragments. No city, network, address, month or test identifier travels with the rate. Treat copied links as visible to anyone who receives them. Both destinations accept 0.0001 through 100,000 Mbps (Slow Web’s simulator range), rounded here to at most six decimal places. The optional NDT test has its own disclosure above.
 
 ## Homepage integration
 

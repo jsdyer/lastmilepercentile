@@ -5,15 +5,26 @@ const testRoot = new URL('./ndt/',import.meta.url);
 const links = document.querySelector('#test-links');
 const directionField = document.querySelector('#direction');
 const speeds = new Map();
-const formatted = new Intl.NumberFormat('en-CA',{maximumFractionDigits:2});
+const formatted = new Intl.NumberFormat('en-CA',{maximumFractionDigits:4});
+const reading = v => v.toFixed(v < 1 ? 4 : 2);
 
 function save(direction,value) {
   if (!Number.isFinite(value) || value <= 0) return;
+  value = Number(reading(value));
   speeds.set(direction,value);
   if (!directionField) {
     const link = document.createElement('a');
-    link.href = '../#speed=' + encodeURIComponent(value.toFixed(2)) + '&direction=' + direction;
+    link.href = '../#speed=' + encodeURIComponent(reading(value)) + '&direction=' + direction;
     link.textContent = 'Compare ' + direction + ' →';
+    links.append(link);
+  } else {
+    const link = document.createElement('a');
+    link.href = '#transfer-plan';
+    link.textContent = 'Simulate ' + direction + ' ↓';
+    link.addEventListener('click', () => {
+      directionField.value = direction;
+      directionField.dispatchEvent(new Event('change'));
+    });
     links.append(link);
   }
   result.textContent = [...speeds].map(([name,rate]) => name+' '+formatted.format(rate)+' Mbps').join(' · ');
@@ -23,15 +34,26 @@ function apply() {
   const value = speeds.get(directionField.value);
   if (value !== undefined) {
     const field = document.querySelector('#speed');
-    field.value = value.toFixed(2);
+    field.value = reading(value);
     field.dispatchEvent(new Event('input'));
   }
 }
-directionField?.addEventListener('change',apply);
+directionField?.addEventListener('change', () => {
+  if (speeds.size && !speeds.has(directionField.value)) {
+    const field = document.querySelector('#speed');
+    field.value = '';
+    field.dispatchEvent(new Event('input'));
+  } else apply();
+});
 start.addEventListener('click', async () => {
   if (start.disabled) return;
   start.disabled = true;
   speeds.clear();
+  if (directionField) {
+    const field = document.querySelector('#speed');
+    field.value = '';
+    field.dispatchEvent(new Event('input'));
+  }
   links.replaceChildren();
   result.textContent = '';
   status.textContent = 'Finding an M-Lab test server…';

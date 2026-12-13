@@ -104,3 +104,14 @@ footer p { padding-bottom:2rem; font-size:.9rem }
  #night td:last-child .speed-value::after{content:" Mbps median"}
 }
 #night .earlier{display:block;margin-top:.25rem;color:var(--muted);font-size:.9rem;font-weight:400}
+
+#transfer-plan { margin-top:1.2rem; background:#e8f3ff; border-radius:.7rem; padding:.9rem; scroll-margin-top:1rem; overflow-wrap:anywhere }
+#transfer-plan .kicker { letter-spacing:.02em }
+#file-time { display:block; font-size:1.48rem; font-variant-numeric:tabular-nums }
+#file-note { margin:.25rem 0 .75rem }
+#file-links { display:grid; gap:.45rem }
+#file-links a { display:flex; justify-content:space-between; align-items:center; gap:.2rem .7rem; flex-wrap:wrap; color:white; background:var(--blue); font-weight:650; border-radius:.42rem; padding:.65rem; text-decoration:none }
+#file-links a:last-child { background:#165f64 }
+#file-links a:hover { text-decoration:underline }
+#file-links span { font-size:.86rem; font-weight:500 }
+#test-links a { display:inline-block; padding:.45rem 0; margin-right:1rem }
