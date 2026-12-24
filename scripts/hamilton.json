@@ -1,0 +1,52 @@
+{
+  "cohort": [
+    "ON",
+    "Hamilton",
+    577
+  ],
+  "retrieved": "2026-12-22",
+  "months": {
+    "2026-08": {
+      "download": {
+        "tests": 7629,
+        "median": 223.88080646487003,
+        "sha256": "d913f9bf55d97222cfc9b3ea1e1f701acb265dc1e20a71f61e9371c02d9e2fb9",
+        "url": "https://storage.googleapis.com/mlab-sandbox-iqb-us-central1/cache/v1/20260801T000000Z/20260901T000000Z/downloads_by_country_city_asn/data.parquet"
+      },
+      "upload": {
+        "tests": 5040,
+        "median": 153.6488787535918,
+        "sha256": "dc0b7b899ebacceb78f09dfa943ed85f3ad91a5f23931398f3846c1a92004089",
+        "url": "https://storage.googleapis.com/mlab-sandbox-iqb-us-central1/cache/v1/20260801T000000Z/20260901T000000Z/uploads_by_country_city_asn/data.parquet"
+      }
+    },
+    "2026-09": {
+      "download": {
+        "tests": 10559,
+        "median": 64.32737034865646,
+        "sha256": "d556c3e9506d782cb8425517682ac29739ccb187fbd4b3c0684341e32bb60496",
+        "url": "https://storage.googleapis.com/mlab-sandbox-iqb-us-central1/cache/v1/20260901T000000Z/20261001T000000Z/downloads_by_country_city_asn/data.parquet"
+      },
+      "upload": {
+        "tests": 7975,
+        "median": 20.171450067526717,
+        "sha256": "24f6f00b365c827d8b2cf4d2e53e089f8749e563c27a917b6550b8023061cfe9",
+        "url": "https://storage.googleapis.com/mlab-sandbox-iqb-us-central1/cache/v1/20260901T000000Z/20261001T000000Z/uploads_by_country_city_asn/data.parquet"
+      }
+    },
+    "2026-10": {
+      "download": {
+        "tests": 10305,
+        "median": 64.25252545150936,
+        "sha256": "c60bbb61c1646399d533b56519ff04400c689104eb4abbbc8a0c609bb18937b1",
+        "url": "https://storage.googleapis.com/mlab-sandbox-iqb-us-central1/cache/v1/20261001T000000Z/20261101T000000Z/downloads_by_country_city_asn/data.parquet"
+      },
+      "upload": {
+        "tests": 7988,
+        "median": 20.170633196582184,
+        "sha256": "11bbb4482caddcf1f17386aed465d4b7cac83fa4db443e8d0865279588ff7731",
+        "url": "https://storage.googleapis.com/mlab-sandbox-iqb-us-central1/cache/v1/20261001T000000Z/20261101T000000Z/uploads_by_country_city_asn/data.parquet"
+      }
+    }
+  }
+}

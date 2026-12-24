@@ -41,6 +41,10 @@ existing refresh, validation and Pages deployment. Sync the marked guide in the 
 
 ## Reading the measurements
 
+[Try the Hamilton comparison](https://coolcode.ca/lastmilepercentile/#hamilton). Move the slider to see how repeating a single result can change the median without changing any of five simulated connection speeds. The example uses invented speeds and leaves the published percentiles untouched. The monthly aggregates cannot establish the cause of a change or provide a median per connection.
+
+The August–October 2026 table uses the six AS577 Hamilton, ON records from the 2026-12-22 extract. `scripts/hamilton.json` preserves the test counts, full-precision P50s and source references as the selectable months change. Percentage changes compare the unrounded August and September medians. October is included for context. The tests check each archived value against the bundled month when the source checksum matches.
+
 M-Lab publishes speed estimates at P1, P5, P10, P25, P50, P75, P90, P95 and P99. Below P1 and above P99 are open-ended bands. Equal thresholds are labelled together. The classifier compares full source precision, while chart labels round to two decimal places. Hover over a number to see its original value. A sample describes voluntary tests, can include repeat testers and cannot guarantee a plan speed or an exact personal percentile. IP-based city assignment is approximate.
 
 ## Data and operation

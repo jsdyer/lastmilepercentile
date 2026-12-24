@@ -52,6 +52,37 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn('tool-metrics', embed)
         self.assertIn('href="../#inputs"', embed)
 
+    def test_dated_hamilton_example(self):
+        case = json.loads((ROOT / 'scripts/hamilton.json').read_text())
+        data = self.root / 'web/data'
+        status = json.loads((data / 'status.json').read_text())
+        median = 5 + status['percentiles'].index(50)
+        for m in status['months']:
+            month = m['month']
+            for direction, source in m['sources'].items():
+                saved = case['months'].get(month, {}).get(direction)
+                if saved and saved['sha256'] == source['sha256']:
+                    records = json.loads((data / f'{month}-{direction}.json').read_text())
+                    row, = [r for r in records if r[:3] == case['cohort']]
+                    self.assertEqual(saved, {**source, 'tests': row[4], 'median': row[median]})
+        # The case must survive a refresh that drops August and September.
+        dropped = {'2026-08', '2026-09'}
+        for month in dropped:
+            for path in data.glob(f'{month}-*.json'):
+                path.unlink()
+        status['months'] = [m for m in status['months'] if m['month'] not in dropped]
+        status['end'] = status['months'][0]['month']
+        (data / 'status.json').write_text(json.dumps(status))
+        build(self.root)
+        page = (self.root / 'dist/index.html').read_text()
+        self.assertIn('id="hamilton"', page)
+        for text in ('Aug to Sep', '-71.3%', '-86.9%', '10,559 tests', '64.33', '20.17',
+                     'October', '10,305 tests', '64.25', '7,988 tests', 'December 22, 2026'):
+            self.assertIn(text, page)
+        for group in case['months'].values():
+            for record in group.values():
+                self.assertIn(f'href="{record["url"]}"', page)
+
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)

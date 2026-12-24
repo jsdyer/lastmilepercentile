@@ -14,7 +14,31 @@ EXAMPLES = (
 )
 
 
+def hamilton_rows():
+    """Keep this dated comparison available after the three-month window rolls."""
+    case = json.loads(Path(__file__).with_name("hamilton.json").read_text())
+    months = case["months"]
+    directions = ("download", "upload")
+    rows = []
+    for month, name in (("2026-08", "August"), ("2026-09", "September"), ("2026-10", "October")):
+        cells = []
+        for direction in directions:
+            record = months[month][direction]
+            url = escape(record["url"], quote=True)
+            cells.append(f'<td><strong>{record["median"]:,.2f}</strong>'
+                         f'<a href="{url}" aria-label="{record["tests"]:,} {direction} tests, '
+                         f'{name} 2026, M-Lab Parquet">{record["tests"]:,} tests</a></td>')
+        rows.append(f'<tr><th scope="row">{name}</th>{"".join(cells)}</tr>')
+    changes = []
+    for direction in directions:
+        change = 100 * (months["2026-09"][direction]["median"] / months["2026-08"][direction]["median"] - 1)
+        changes.append(f'<td>{change:+.1f}%</td>')
+    rows.append(f'<tr class="change"><th scope="row">Aug to Sep</th>{"".join(changes)}</tr>')
+    return "".join(rows)
+
+
 def build_examples(stage, page, tool):
+    page = page.replace("<!-- hamilton-rows -->", hamilton_rows())
     status = json.loads((stage / "data/status.json").read_text())
     month = status["end"]
     directions = ("download", "upload")

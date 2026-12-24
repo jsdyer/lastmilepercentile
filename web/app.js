@@ -1,5 +1,5 @@
 import {plan} from './transfer.mjs';
-import {bracket} from './band.mjs';
+import {bracket, repeatExample} from './band.mjs';
 const $ = id => document.getElementById(id);
 const fmt = Intl.NumberFormat('en-CA', {maximumFractionDigits: 2});
 const precise = Intl.NumberFormat('en-CA', {maximumSignificantDigits: 7});
@@ -68,6 +68,8 @@ function display() {
   const median = values[status.percentiles.indexOf(50)];
   const side = speed > median ? 'above' : speed < median ? 'below' : 'equal to';
   $('median').textContent = band ? `Your speed is ${side} the median of ${fmt.format(median)} Mbps.` : '';
+  $('repeat-caution').hidden = !(['2026-09','2026-10'].includes($('month').value) && row[0] === 'ON'
+    && row[1] === 'Hamilton' && row[2] === 577);
   const scale = Math.max(values.at(-1), band ? speed : 0);
   $('marker').hidden = !band;
   $('marker').textContent = band ? `Your speed · ${precise.format(speed)} Mbps` : '';
@@ -83,6 +85,22 @@ function display() {
     bar.append(label,track,val); return bar;
   }));
 }
+function showRepeats() {
+  const copies = $('copies').valueAsNumber;
+  const {speeds, left, right, median} = repeatExample(copies);
+  $('copy-count').textContent = copies;
+  $('ordered').replaceChildren(...speeds.map((speed, index) => {
+    const label = document.createElement(index === left || index === right ? 'mark' : 'span');
+    label.textContent = speed;
+    return label;
+  }));
+  $('demo-result').textContent = `${speeds.length} tests · Median ${median} Mbps`
+    + (left === right ? '' : ` (average of ${speeds[left]} and ${speeds[right]})`);
+}
+$('copies').addEventListener('input', showRepeats);
+showRepeats();
+$('repeat-demo').hidden = false;
+
 // A file estimate needs no network, city, ISP or monthly data.
 function transferPlan() {
   const speed = $('speed').valueAsNumber;

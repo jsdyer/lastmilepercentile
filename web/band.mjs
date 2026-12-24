@@ -1,3 +1,11 @@
+// In this synthetic example the four faster connections each test once.
+export function repeatExample(copies) {
+  const speeds = [...Array(copies).fill(20), 80, 120, 180, 220];
+  const left = Math.floor((speeds.length - 1) / 2);
+  const right = Math.floor(speeds.length / 2);
+  return {speeds, left, right, median: (speeds[left] + speeds[right]) / 2};
+}
+
 export function bracket(speed, values, percentiles) {
   if (!Number.isFinite(speed) || speed < 0) return null;
   const equal = values.map((value, i) => value === speed ? i : -1).filter(i => i >= 0);

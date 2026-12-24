@@ -1,7 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bracket} from '../web/band.mjs';
+import {bracket, repeatExample} from '../web/band.mjs';
 import {readFileSync} from 'node:fs';
+test('repeat tests shift the middle without changing any simulated speeds',()=>{
+  const expected = [120, 100, 80, 50, 20, 20, 20];
+  for (let copies = 1; copies <= expected.length; copies++) {
+    const {speeds, left, right, median} = repeatExample(copies);
+    assert.equal(speeds.length, copies + 4);
+    assert.deepEqual([...new Set(speeds)], [20, 80, 120, 180, 220]);
+    assert.equal(median, expected[copies - 1]);
+    assert.equal(right - left, copies % 2 ? 0 : 1);
+  }
+});
+
 test('intervals and equal cutoffs',()=>{
   const p=[1,5,10,50,99],v=[1,2,2,60,130];
   assert.equal(bracket(0,v,p).label,'Below P1');

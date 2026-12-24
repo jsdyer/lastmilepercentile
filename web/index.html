@@ -15,7 +15,7 @@
 <p>Run a download and upload test for about 20 seconds. It can use substantial data on fast connections. M-Lab publishes the public IP address, test time and measurements and retains the data indefinitely. <a href="https://www.measurementlab.net/privacy/">M-Lab privacy policy</a>.</p></div>
 <div class="test-actions"><button id="test-start" type="button">I agree — start speed test</button> <a href="#inputs">Compare a speed I already know</a></div>
 <div class="progress"><p id="test-state" role="status"></p><strong id="test-readings"></strong><div id="test-links"></div></div></section>
-<nav class="examples" aria-label="Speed comparisons"><a href="./vancouver-telus/">TELUS speeds in Vancouver</a> · <a href="./vancouver-novus/">Novus speeds in Vancouver</a> · <a href="./langley-telus/">TELUS speeds in Langley</a> · <a href="./halifax-eastlink/">Eastlink speeds in Halifax</a></nav>
+<nav class="examples" aria-label="Speed comparisons"><a href="./vancouver-telus/">TELUS speeds in Vancouver</a> · <a href="./vancouver-novus/">Novus speeds in Vancouver</a> · <a href="./langley-telus/">TELUS speeds in Langley</a> · <a href="./halifax-eastlink/">Eastlink speeds in Halifax</a> · <a href="#hamilton">Hamilton’s median shift</a></nav>
 <div class="workspace" id="inputs" tabindex="-1"><section class="panel"><h2>Choose a comparison</h2>
 <form id="settings"><label>Month<select id="month" disabled></select></label><label>Test direction<select id="direction"><option value="download">Download</option><option value="upload">Upload</option></select></label>
 <label>Province or territory<select id="region" disabled></select></label><label>City<select id="city" disabled></select></label><label>Network (ASN)<select id="asn" disabled></select></label>
@@ -32,11 +32,32 @@
 </section></section>
 <section aria-label="Comparison result" id="output"><div id="status" role="status">Loading M-Lab measurements…</div>
 <div id="results" hidden><p class="kicker" id="context"></p><h2 id="band" aria-live="polite"></h2><p id="result-text"></p><p id="median"></p>
+<p hidden id="repeat-caution">Repeated tests from one slow connection can pull down this median. <a href="#hamilton">See what changed in Hamilton</a>.</p>
 <div class="divider"></div><div class="chart-title"><h3>Published speeds</h3><span>Mbps</span></div><p id="marker"></p><div id="chart"></div>
 <p class="micro">Each bar ends at a published percentile. P25 means about a quarter of tests fell at or below that speed. Bold labels mark the cutoffs around your result.</p></div></section></div>
+<section id="hamilton" class="panel" tabindex="-1" aria-labelledby="hamilton-title">
+<div><p class="kicker">Hamilton, Ontario · Bell Canada AS577</p>
+<h2 id="hamilton-title">How can one connection shift a median?</h2>
+<p>In September 2026, M-Lab recorded more tests in both directions than in August. Both median speeds fell sharply and stayed close to September’s levels in October.</p>
+<table><caption>Median speed in Mbps and number of tests</caption>
+<thead><tr><th scope="col">2026</th><th scope="col">Download</th><th scope="col">Upload</th></tr></thead>
+<tbody><!-- hamilton-rows --></tbody></table>
+<p class="micro">Source · <a href="https://www.measurementlab.net/kb/monthly-stats-dataset/">M-Lab Monthly Stats</a>, retrieved December 22, 2026. Test counts link to the original Parquet files.</p>
+<p>One slower connection testing frequently can move the middle of the results even if nobody’s speed changes. The monthly totals alone can’t tell us how often each connection tested, what the median would be without repeats, or whether service changed across Hamilton.</p>
+</div>
+<div id="repeat-demo" hidden>
+<h3>Try five imaginary connections</h3>
+<p>Each runs one test. Add more tests at 20 Mbps from the slowest connection. All five speeds stay the same.</p>
+<label for="copies">Tests from the slowest connection · <span id="copy-count"></span></label>
+<input type="range" id="copies" min="1" max="7" value="1" step="1">
+<p class="micro">Speeds in Mbps, with the middle highlighted</p>
+<div id="ordered"></div>
+<p id="demo-result" role="status"></p>
+<p class="micro">This illustration runs in your browser. The Hamilton figures stay as published.</p>
+</div></section>
 <section hidden id="night" tabindex="-1" class="panel"><h2>How fast were downloads on one day?</h2>
 <p>We sample twice a week. Pick a UTC date and search for a Canadian city or network number. Half the tests were roughly below the middle speed and half above. People choose when to test and can test more than once. These numbers describe the tests and cannot tell you what a household will get.</p>
-<p>Imagine lining up the tests from slowest to fastest. The median sits halfway along the line. The middle half shows the range left after setting aside the slowest and fastest quarters. A wide range means people recorded very different speeds. One person can run several tests.</p>
+<p>Imagine lining up the tests from slowest to fastest. The median sits halfway along the line. The middle half shows the range left after setting aside the slowest and fastest quarters. A wide range means the test speeds varied. One connection can contribute several tests.</p>
 <p><strong>How quickly does a reply come back?</strong> A fast download can still have a long delay. For each test we take the shortest trip to the M-Lab server and back. The middle of those times gives a typical delay in milliseconds. Lower is quicker. Your route to a game or call can differ. This appears only on newer dates with at least 100 usable timings.</p>
 <details><summary>Where do these numbers come from?</summary>
 <p>On Tuesdays and Fridays, GitHub asks Google BigQuery to read one day of Measurement Lab download tests from two days earlier. We keep Canadian city and network combinations with at least 100 usable tests. The sample is a choice of dates. We include every qualifying test on each of those dates.</p>

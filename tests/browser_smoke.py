@@ -126,6 +126,37 @@ def main():
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
                 assert not errors, errors
+                page.set_viewport_size({"width": 320, "height": 640})
+                page.click('.examples a[href="#hamilton"]')
+                assert page.locator('#hamilton table a').count() == 6
+                october = page.locator('#hamilton tr').filter(has_text='October')
+                assert october.locator('strong').all_text_contents() == ['64.25', '20.17']
+                assert october.locator('a').all_text_contents() == ['10,305 tests', '7,988 tests']
+                assert page.locator('#hamilton .change td').all_text_contents() == ['-71.3%', '-86.9%']
+                assert 'Median 120 Mbps' in page.inner_text('#demo-result')
+                page.press('#copies', 'ArrowRight')
+                assert 'Median 100 Mbps' in page.inner_text('#demo-result')
+                assert page.locator('#ordered mark').all_text_contents() == ['80', '120']
+                page.press('#copies', 'End')
+                assert 'Median 20 Mbps' in page.inner_text('#demo-result')
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                for period in ('2026-09', '2026-10'):
+                    if not page.locator(f'#month option[value="{period}"]').count():
+                        continue
+                    page.select_option('#direction', 'upload')
+                    page.select_option('#month', period)
+                    # A previous selection may have no tests in this month.
+                    page.locator('#region:enabled').wait_for()
+                    page.select_option('#region', 'ON')
+                    page.select_option('#city', 'Hamilton')
+                    page.select_option('#asn', '577')
+                    page.locator('#repeat-caution').wait_for(timeout=3000)
+                    page.select_option('#direction', 'download')
+                    page.wait_for_function("document.querySelector('#result-text').textContent.includes('download tests')")
+                    assert page.is_visible('#repeat-caution')
+                    page.select_option('#region', 'BC')
+                    assert page.is_hidden('#repeat-caution')
+                page.set_viewport_size({"width": 390, "height": 844})
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/halifax-eastlink/")
                 if latest == "2026-09":
                     page.wait_for_function("document.querySelector('#asn').value === '11260'")

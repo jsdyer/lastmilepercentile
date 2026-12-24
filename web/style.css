@@ -50,6 +50,21 @@ select,input { display:block; margin-top:.25rem; width:100%; min-height:44px; bo
 #band { font:750 clamp(1.8rem,3.6vw,2.75rem)/1.08 system-ui,sans-serif; margin:.6rem 0; letter-spacing:-.045em }
 #result-text { color:var(--muted) }
 #median { margin-top:.55rem; font-weight:650 }
+#repeat-caution { margin-top:.75rem; border-left:4px solid #ba4400; padding-left:.8rem }
+#hamilton { display:grid; gap:1.5rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); align-items:start; margin-block:1.5rem; scroll-margin-top:1rem }
+#hamilton :is(h2,p:not(.kicker)) { margin-top:.6rem }
+#hamilton table { width:100%; margin-top:1rem; border-collapse:collapse; text-align:right; font-variant-numeric:tabular-nums }
+#hamilton :is(td,th) { border-bottom:1px solid var(--line); padding:.45rem 0 }
+#hamilton :is(th:first-child,caption) { text-align:left }
+#hamilton table a { display:block; font-size:.9em }
+#hamilton .change { color:#944000; font-weight:700 }
+#repeat-demo { border-radius:.8rem; padding:1rem; background:#eff5ff }
+#copies { accent-color:var(--blue); padding:0; cursor:pointer }
+#ordered { display:flex; flex-wrap:wrap; gap:.35rem; margin-block:.6rem; font-variant-numeric:tabular-nums }
+#ordered > * { text-align:center; min-width:3rem; padding:.4rem; border:1px solid var(--line); border-radius:.35rem; background:white }
+#ordered mark { color:white; font-weight:800; background:var(--blue) }
+#demo-result { font-weight:700 }
+@media(max-width:400px) { #hamilton table { font-size:.83rem } }
 .divider { height:1px; background:var(--line); margin:1.15rem 0 }
 .chart-title { display:flex; justify-content:space-between; align-items:baseline }
 .chart-title h3 { font-size:1.05rem }
